@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To-Do List</title>
+  <style>
+    body{font-family:Arial,sans-serif;display:flex;justify-content:center;padding:30px;}
+    .container{width:400px;}
+    input{width:70%;padding:10px;}
+    button{padding:10px;}
+    ul{list-style:none;padding:0;}
+    li{padding:10px;margin:5px 0;background:#f4f4f4;display:flex;justify-content:space-between;}
+    .done{text-decoration:line-through;color:gray;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>My To-Do List ✅</h2>
+    <input type="text" id="taskInput" placeholder="Enter task...">
+    <button onclick="addTask()">Add</button>
+    <ul id="taskList"></ul>
+  </div>
+  <script>
+    function loadTasks(){
+      let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+      let list=document.getElementById("taskList");
+      list.innerHTML="";
+      tasks.forEach((task,i)=>{
+        let li=document.createElement("li");
+        li.innerHTML=`<span onclick="toggleTask(${i})" class="${task.done?'done':''}">${task.text}</span>
+                      <button onclick="deleteTask(${i})">❌</button>`;
+        list.appendChild(li);
+      });
+    }
+    function addTask(){
+      let input=document.getElementById("taskInput");
+      if(input.value.trim()==="")return;
+      let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+      tasks.push({text:input.value,done:false});
+      localStorage.setItem("tasks",JSON.stringify(tasks));
+      input.value="";
+      loadTasks();
+    }
+    function toggleTask(i){
+      let tasks=JSON.parse(localStorage.getItem("tasks"));
+      tasks[i].done=!tasks[i].done;
+      localStorage.setItem("tasks",JSON.stringify(tasks));
+      loadTasks();
+    }
+    function deleteTask(i){
+      let tasks=JSON.parse(localStorage.getItem("tasks"));
+      tasks.splice(i,1);
+      localStorage.setItem("tasks",JSON.stringify(tasks));
+      loadTasks();
+    }
+    loadTasks();
+  </script>
+</body>
+</html>
